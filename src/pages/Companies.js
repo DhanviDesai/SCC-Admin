@@ -65,7 +65,7 @@ const Companies = () => {
             filetype: selectedFile.type
         });
 
-        await fetch(presignedUrl.data.presignedUrl, {
+        await fetch(presignedUrl.data.presigned_url, {
             method: 'PUT',
             headers: {
                 'Content-Type': selectedFile.type

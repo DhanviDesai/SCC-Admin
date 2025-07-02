@@ -30,7 +30,7 @@ import { useGetSports } from "../hook/useSports";
 const Tournaments = () => {
     const { data: seasons, isSeasonLoading, isSeasonError, seasonError } = useGetSeasons();
     const { data: tournamentTypes, isLoading, isError, error } = useGetTournamentTypes();
-    const { data: sports, isSportsLoading, isSportsError, sportsError } = useGetSports();
+    const { data: sports, isSportsLoading, isSportsError, sportsError } = useGetSports({page_no:1, page_size:100});
     const { data: cities, isCitiesLoading, isCitiesError, citiesError } = useGetCities();
     const [selectedSeason, setSelectedSeason] = useState('');
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -117,9 +117,9 @@ const Tournaments = () => {
                             <TableCell><Chip label={tournamentTypes.data.find(t => t.id === tournament.type).name} variant='filled' /></TableCell>
                             <TableCell>
                                 <ButtonGroup size="large" variant='outlined'>
-                                    {/* <Tooltip title="Upload schedule">
+                                    <Tooltip title="Upload schedule">
                                         <Button><Upload size={16} /></Button>
-                                    </Tooltip> */}
+                                    </Tooltip>
                                     <Button><Edit size={16} /></Button>
                                     <Button onClick={() => deleteTournament(tournament.id)}><Trash2 size={16} /></Button>
                                 </ButtonGroup>

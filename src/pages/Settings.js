@@ -70,15 +70,26 @@ const Settings = () => {
     return (
         <>
             <Grid container spacing={3}>
-                <Grid item xs={12} md={6}>
+                <Grid item size={{sm: 6, md: 3, lg: 9}}>
                     <Card>
                         <CardHeader title="Manage Seasons" action={<Button variant="contained" startIcon={<PlusCircle size={16}/>} onClick={() => setIsSeasonModalOpen(true)}>Add Season</Button>} />
-                        <TableContainer><Table><TableHead><TableRow><TableCell>ID</TableCell><TableCell>Season</TableCell></TableRow></TableHead>
-                            <TableBody>{seasons.map((s) => (<TableRow key={s.id}><TableCell>{s.id}</TableCell><TableCell>{s.name}</TableCell></TableRow>))}</TableBody>
-                        </Table></TableContainer>
+                        <TableContainer>
+                            <Table>
+                                <TableHead>
+                                    <TableRow>
+                                        <TableCell>Season</TableCell>
+                                    </TableRow>
+                                </TableHead>
+                                <TableBody>{seasons.map((s) => (
+                                    <TableRow key={s.id}>
+                                        <TableCell>{s.name}</TableCell>
+                                    </TableRow>))}
+                                </TableBody>
+                            </Table>
+                        </TableContainer>
                     </Card>
                 </Grid>
-                <Grid item xs={12} md={6}>
+                <Grid item size={{sm: 6, md: 3, lg: 3}}>
                     <Card>
                         <CardHeader title="Manage Tournament Types" action={<Button variant="contained" startIcon={<PlusCircle size={16}/>} onClick={() => setIsTypeModalOpen(true)}>Add Type</Button>} />
                         <TableContainer><Table><TableHead><TableRow><TableCell>ID</TableCell><TableCell>Type</TableCell></TableRow></TableHead>
@@ -86,8 +97,24 @@ const Settings = () => {
                         </Table></TableContainer>
                     </Card>
                 </Grid>
+                <Grid item size={{sm: 6, md: 3, lg: 6}}>
+                    <Card>
+                        <CardHeader title="Manage Sport Types" action={<Button variant="contained" startIcon={<PlusCircle size={16}/>} onClick={() => setIsTypeModalOpen(true)}>Add Type</Button>} />
+                        <TableContainer><Table><TableHead><TableRow><TableCell>ID</TableCell><TableCell>Type</TableCell></TableRow></TableHead>
+                            <TableBody>{tournamentTypes.map((t) => (<TableRow key={t.id}><TableCell>{t.id}</TableCell><TableCell>{t.name}</TableCell></TableRow>))}</TableBody>
+                        </Table></TableContainer>
+                    </Card>
+                </Grid>
+                <Grid item size={{sm: 6, md: 3, lg: 6}}>
+                    <Card>
+                        <CardHeader title="Manage Cities" action={<Button variant="contained" startIcon={<PlusCircle size={16}/>} onClick={() => setIsTypeModalOpen(true)}>Add Type</Button>} />
+                        <TableContainer><Table><TableHead><TableRow><TableCell>ID</TableCell><TableCell>Type</TableCell></TableRow></TableHead>
+                            <TableBody>{tournamentTypes.map((t) => (<TableRow key={t.id}><TableCell>{t.id}</TableCell><TableCell>{t.name}</TableCell></TableRow>))}</TableBody>
+                        </Table></TableContainer>
+                    </Card>
+                </Grid>
 
-                <Grid item xs={12}>
+                {/* <Grid item xs={12}>
                     <Card>
                         <CardHeader title="Copy Tournaments to New Season" />
                         <CardContent>
@@ -116,7 +143,7 @@ const Settings = () => {
                             </Box>
                         </CardContent>
                     </Card>
-                </Grid>
+                </Grid> */}
             </Grid>
             
             <FormDialog open={isSeasonModalOpen} handleClose={() => setIsSeasonModalOpen(false)} title="Create New Season" handleSubmit={handleAddSeason}>

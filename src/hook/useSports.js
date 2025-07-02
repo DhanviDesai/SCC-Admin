@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { DEFAULT_STALE_TIME } from "../Constants";
-import { deleteSport, getSports, getSportType, postSport } from "../api/sportApi";
+import { deleteSport, getSports, getSportType, postSport, getPresignedUrl } from "../api/sportApi";
 
 export const useGetSportType = () => {
     return useQuery({
@@ -10,10 +10,10 @@ export const useGetSportType = () => {
     });
 };
 
-export const useGetSports = () => {
+export const useGetSports = ({page_no = 1, page_size=5}) => {
     return useQuery({
-        queryKey: ['sports'],
-        queryFn: getSports,
+        queryKey: ['sports', page_no, page_size],
+        queryFn: () => getSports(page_no, page_size),
         staleTime: DEFAULT_STALE_TIME,
     });
 };
@@ -34,6 +34,13 @@ export const useDeleteSport = () => {
         mutationFn: deleteSport,
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['sports'] });
+            queryClient.invalidateQueries({ queryKey: ['tournaments'] });
         },
+    });
+};
+
+export const useGetPresignedUrl = () => {
+    return useMutation({
+        mutationFn: getPresignedUrl,
     });
 };

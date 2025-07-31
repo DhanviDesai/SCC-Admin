@@ -9,18 +9,22 @@ import Tournaments from './pages/Tournaments';
 import Companies from './pages/Companies';
 // import Results from './pages/Results';
 import Settings from './pages/Settings';
+import Home from './pages/Home'
 import {
     BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer
   } from 'recharts';
 import { onAuthStateChanged } from 'firebase/auth';
 import { auth, setUser } from './firebase';
+import { useGetSeasons } from './hook/useTournaments';
 
 // Main App component to handle routing and layout
 function App() {
-  const [activeTab, setActiveTab] = useState('Dashboard');
+  const [activeTab, setActiveTab] = useState('Sports');
 
   const [currentUser, setCurrentUser] = useState(null);
   const [loading, setLoading] = useState(true);
+
+  const { data:seasons, isLoading, isError, error } = useGetSeasons();
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
@@ -36,15 +40,16 @@ function App() {
     return () => unsubscribe();
   }, []);
 
-  if(loading) {
+  if(loading || isLoading || !seasons) {
     return <CircularProgress sx={{ color: theme.palette.primary.main, width: '100%', height: '100%', position: 'absolute', top: '50%', left: '50%' }} />;
   }
 
   const renderContent = () => {
     switch (activeTab) {
       // case 'Dashboard': return <Dashboard />;
+      case 'Home': return <Home />;
       case 'Sports': return <Sports />;
-      case 'Tournaments': return <Tournaments />;
+      case 'Tournaments': return <Tournaments season={seasons.data[0]} />;
       case 'Companies': return <Companies />;
       // case 'Results': return <Results />;
       // case 'Settings': return <Settings />;

@@ -121,6 +121,7 @@ const Companies = () => {
                         <TableRow>
                             <TableCell>Logo</TableCell>
                             <TableCell>Name</TableCell>
+                            <TableCell>Total Employees</TableCell>
                             <TableCell>Actions</TableCell>
                         </TableRow>
                     </TableHead>
@@ -129,6 +130,7 @@ const Companies = () => {
                             <TableRow key={company.company_id}>
                                 <TableCell><Avatar sx={{width: 56, height: 56}} src={company.company_logo}/></TableCell>
                                 <TableCell><Typography >{company.company_name}</Typography></TableCell>
+                                <TableCell><Chip label={company.total_employees} variant='filled' /></TableCell>
                                 <TableCell>
                                     <ButtonGroup size="large" variant='outlined'>
                                         <Button onClick={() => deleteCompany(company.company_id)}><Trash2 size={16} /></Button>

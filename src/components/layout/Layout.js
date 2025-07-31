@@ -28,6 +28,7 @@ import {
   Calendar,
   Settings as SettingsIcon,
   LogOut,
+  Home,
 } from 'lucide-react';
 import myLogo from '../../logo_dt_1.png';
 import { signOut } from 'firebase/auth';
@@ -56,6 +57,7 @@ const Layout = ({ children, activeTab, setActiveTab }) => {
   
   const menuItems = [
     // { text: 'Dashboard', icon: <LayoutDashboard size={20} /> },
+    { text: 'Home', icon: <Home size={20} /> },
     { text: 'Sports', icon: <Trophy size={20} /> },
     { text: 'Tournaments', icon: <Swords size={20} /> },
     { text: 'Companies', icon: <Building size={20} /> },

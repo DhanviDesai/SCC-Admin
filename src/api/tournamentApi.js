@@ -15,8 +15,8 @@ export const getSeasons = async () => {
     return response.data;
 };
 
-export const getTournaments = async (season_id) => {
-    const response = await apiClient.get(`/api/tournament/list?season_id=${season_id}`);
+export const getTournaments = async (page_no, season_id) => {
+    const response = await apiClient.get(`/api/tournament/list?page=${page_no}&season_id=${season_id}`);
     return response.data;
 };
 
@@ -29,3 +29,8 @@ export const deleteTournament = async (id) => {
     const response = await apiClient.delete(`/api/tournament/delete/${id}`);
     return response.data;
 };
+
+export const putTournament = async ({ tournament_id, tournament }) => {
+    const response = await apiClient.put(`/api/tournament/${tournament_id}`, tournament);
+    return response.data;
+}

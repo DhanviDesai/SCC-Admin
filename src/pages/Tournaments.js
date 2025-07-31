@@ -22,31 +22,37 @@ import {
   MenuItem,
   FormControl,
 } from '@mui/material';
-import { Edit, PlusCircle, Trash2, Upload } from 'lucide-react';
+import { Download, Edit, PlusCircle, Trash2, Upload } from 'lucide-react';
 import FormDialog from '../components/common/FormDialog';
-import { useDeleteTournament, useGetCities, useGetSeasons, useGetTournaments, useGetTournamentTypes, usePostTournament } from "../hook/useTournaments";
+import { useDeleteTournament, useGetCities, useGetSeasons, useGetTournaments, useGetTournamentTypes, usePostTournament, usePutTournament } from "../hook/useTournaments";
 import { useGetSports } from "../hook/useSports";
 
-const Tournaments = () => {
+const Tournaments = ({ season }) => {
     const { data: seasons, isSeasonLoading, isSeasonError, seasonError } = useGetSeasons();
     const { data: tournamentTypes, isLoading, isError, error } = useGetTournamentTypes();
     const { data: sports, isSportsLoading, isSportsError, sportsError } = useGetSports({page_no:1, page_size:100});
     const { data: cities, isCitiesLoading, isCitiesError, citiesError } = useGetCities();
-    const [selectedSeason, setSelectedSeason] = useState('');
+    const [selectedSeason, setSelectedSeason] = useState(season);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [formData, setFormData] = useState({});
+    const [pageNo, setPageNo] = useState(1);
     const postTournamentMutation = usePostTournament();
     const deleteTournamentMutation = useDeleteTournament();
+    const putTournamentMutation = usePutTournament();
 
-    useEffect(() => {
+    const[tournamentNameError, setTournamentNameError] = useState(false);
+    const[cityError, setCityError] = useState(false);
+    const[typeError, setTypeError] = useState(false);
+    const[startDateError, setStartDateError] = useState(false);
+    const[endDateError, setEndDateError] = useState(false);
+    const[registrationStartDateError, setRegistrationStartDateError] = useState(false);
+    const[registrationEndDateError, setRegistrationEndDateError] = useState(false);
+    const[sportError, setSportError] = useState(false);
+    const[teamSizeError, setTeamSizeError] = useState(false);
 
-        if(seasons && seasons.data.length > 0) {
-            setSelectedSeason(seasons.data[0]);
-        }
+    const[editing, setEditing] = useState(false);
 
-    }, [selectedSeason, setSelectedSeason, seasons])
-
-    const { data: tournaments, isTournamentsLoading, isTournamentError, tournamentError } = useGetTournaments(selectedSeason.id);
+    const { data: tournaments, isTournamentsLoading, isTournamentError, tournamentError } = useGetTournaments(pageNo, selectedSeason.id);
 
     if(isSeasonLoading || !seasons) {
         return <CircularProgress sx={{ width: 100, height: 100, position: 'absolute', top: '50%', left: '50%'}} />;
@@ -58,29 +64,100 @@ const Tournaments = () => {
 
     const handleAddTournament = (e) => {
         e.preventDefault();
-        if(formData.tournamentName === '' || formData.description === '' || formData.sport === '' || !formData.cities || formData.cities.length === 0 || formData.type === '') {
+        if(!formData.name || formData.name === '') {
+            setTournamentNameError(true);
             return;
         }
+        setTournamentNameError(false);
+        if(!formData.sport || formData.sport === '') {
+            setSportError(true);
+            return;
+        }
+        setSportError(false);
+        if(!formData.cities || formData.cities.length === 0) {
+            setCityError(true);
+            return;
+        }
+        setCityError(false);
+        if(!formData.type || formData.type === '') {
+            setTypeError(true);
+            return;
+        }
+        setTypeError(false);
+        const type = tournamentTypes.data.find((type) => type.id === formData.type)
+        if(type.name.toLowerCase().includes("team") && !formData.team_size) {
+            setTeamSizeError(true);
+            return;
+        }
+        setTeamSizeError(false);
+        if(!formData.start_date || formData.start_date === '') {
+            setStartDateError(true);
+            return;
+        }
+        setStartDateError(false);
+        if(!formData.end_date || formData.end_date === '') {
+            setEndDateError(true);
+            return;
+        }
+        setEndDateError(false);
+        if(!formData.registration_start_date ||formData.registration_start_date === '') {
+            setRegistrationStartDateError(true);
+            return;
+        }
+        setRegistrationStartDateError(false);
+        if(!formData.registration_end_date ||formData.registration_end_date === '') {
+            setRegistrationEndDateError(true);
+            return;
+        }
+        setRegistrationEndDateError(false);
         const newTournament = {
-            'name': formData.tournamentName,
+            'name': formData.name,
             'description': formData.description,
             'sport': formData.sport,
             'city': formData.cities,
             'type': formData.type,
-            'start_date': formData.startDate,
-            'end_date': formData.endDate,
-            'registration_start_date': formData.registrationStartDate,
-            'registration_end_date': formData.registrationEndDate,
-            'season': selectedSeason.id
+            'start_date': formData.start_date,
+            'end_date': formData.end_date,
+            'registration_start_date': formData.registration_start_date,
+            'registration_end_date': formData.registration_end_date,
+            'season': selectedSeason.id,
+            'team_size': formData.team_size,
         };
         console.log(newTournament);
-        postTournamentMutation.mutate(newTournament);
-        setFormData({});
-        setIsModalOpen(false);
+        if(editing) {
+            console.log(newTournament);
+            putTournamentMutation.mutate({
+                tournament_id: formData.id,
+                tournament: newTournament,
+            });
+        } else {
+            postTournamentMutation.mutate(newTournament);
+        }
+        closeModal();
     };
 
     const deleteTournament = (tournament_id) => {
         deleteTournamentMutation.mutate(tournament_id);
+    };
+
+    const editTournament = (tournament_id) => {
+        setFormData(tournaments.results.find((tournament) => tournament.id === tournament_id))
+        setEditing(true);
+        setIsModalOpen(true);
+    }
+
+    const closeModal = () => {
+        setFormData({});
+        setIsModalOpen(false);
+        setEditing(false);
+    }
+
+    const getStartCount = () => {
+        return (pageNo - 1) * 5 + 1;
+    };
+
+    const getEndCount = () => {
+        return Math.min(pageNo * 5, tournaments.count);
     };
 
     return (<>
@@ -98,6 +175,7 @@ const Tournaments = () => {
                             <TableCell>City</TableCell>
                             <TableCell>Description</TableCell>
                             <TableCell>Type</TableCell>
+                            <TableCell>Total Registrants</TableCell>
                             <TableCell>Actions</TableCell>
                         </TableRow>
                     </TableHead>
@@ -115,37 +193,62 @@ const Tournaments = () => {
                             </TableCell>
                             <TableCell><Typography sx={{WebkitLineClamp: 2, overflow: 'hidden', textOverflow: 'ellipsis', display: '-webkit-box', '-webkit-box-orient': 'vertical', '-webkit-line-clamp': 2}} variant="body2" color="text.secondary" >{tournament.description}</Typography></TableCell>
                             <TableCell><Chip label={tournamentTypes.data.find(t => t.id === tournament.type).name} variant='filled' /></TableCell>
+                            <TableCell><Chip label={tournament.total_registrants} variant='filled' /></TableCell>
                             <TableCell>
                                 <ButtonGroup size="large" variant='outlined'>
                                     <Tooltip title="Upload schedule">
                                         <Button><Upload size={16} /></Button>
                                     </Tooltip>
-                                    <Button><Edit size={16} /></Button>
-                                    <Button onClick={() => deleteTournament(tournament.id)}><Trash2 size={16} /></Button>
+                                    <Tooltip title="Download registrants">
+                                        <Button><Download size={16} /></Button>
+                                    </Tooltip>
+                                    <Tooltip title="Edit tournament">
+                                        <Button onClick={() => editTournament(tournament.id)}><Edit size={16} /></Button>
+                                    </Tooltip>
+                                    <Tooltip title="Delete tournament">
+                                        <Button onClick={() => deleteTournament(tournament.id)}><Trash2 size={16} /></Button>
+                                    </Tooltip>
                                 </ButtonGroup>
                             </TableCell>
                             </TableRow>))}
                     </TableBody>
                 </Table>
             </TableContainer>
+            <Box sx={{my: 2, mx: 2, display: 'flex', justifyContent: 'space-between'}}>
+                <Typography>Showing {getStartCount()} to {getEndCount()} of {tournaments.count}</Typography>
+                <ButtonGroup size="large" variant='outlined'>
+                    <Button disabled={tournaments.previous === null} onClick={() => setPageNo(pageNo - 1)}>Previous</Button>
+                    <Button disabled={tournaments.next === null} onClick={() => setPageNo(pageNo + 1)}>Next</Button>
+                </ButtonGroup>
+            </Box>
         </Card>
-        <FormDialog open={isModalOpen} handleClose={() => setIsModalOpen(false)} title="Create a New Tournament" handleSubmit={handleAddTournament}>
-            <TextField autoFocus margin="normal" id="sportName" label="Tournament Name" type="text" fullWidth value={formData.tournamentName || ''} onChange={(e) => setFormData({ ...formData, tournamentName:e.target.value})} />
-            <Autocomplete autoFocus sx={{marginTop:2}} margin="normal" id="sport" options={sports.results} getOptionLabel={(option) => option.name} 
-            onChange={(e, option) => {
-                if(option) {
-                    setFormData({ ...formData, sport:option.id})
-                }
-            }}
-            renderInput={(params) => <TextField {...params} label="Sport" />} />
+        <FormDialog open={isModalOpen} handleClose={() => closeModal()} title="Tournament" handleSubmit={handleAddTournament}>
+            <TextField autoFocus error={tournamentNameError} margin="normal" id="sportName" label="Tournament Name" type="text" fullWidth value={formData.name || ''} onChange={(e) => setFormData({ ...formData, name:e.target.value})} />
             <FormControl fullWidth sx={{marginTop:2}}>
-                <InputLabel id='city-select-label'>City</InputLabel>
+                <InputLabel error={typeError} id='sport-select-label'>Sport</InputLabel>
+                <Select
+                    slotProps={{ inputLabel: { shrink: false }}}
+                    labelId='sport-select-label'
+                    id='sport-select'
+                    value={formData.sport || ''}
+                    label='Type'
+                    onChange={(e) => {
+                        setFormData({ ...formData, sport: e.target.value})
+                }}>
+                    {sports.results.map(sport => (
+                        <MenuItem key={sport.id} value={sport.id}>{sport.name}</MenuItem>
+                    ))} 
+                </Select>
+            </FormControl>
+            <FormControl fullWidth sx={{marginTop:2}}>
+                <InputLabel error={cityError} id='city-select-label'>City</InputLabel>
                 <Select
                     labelId='city-select-label'
                     id='city-select'
                     multiple
                     value={formData.cities || []}
                     label='City'
+                    error={cityError}
                     onChange={(e) => {
                         setFormData({ ...formData, cities: Array.from(e.target.value, option => option)})
                         }}>
@@ -155,7 +258,7 @@ const Tournaments = () => {
                 </Select>
             </FormControl>
             <FormControl fullWidth sx={{marginTop:2}}>
-                <InputLabel id='type-select-label'>Type</InputLabel>
+                <InputLabel error={typeError} id='type-select-label'>Type</InputLabel>
                 <Select
                     slotProps={{ inputLabel: { shrink: false }}}
                     labelId='type-select-label'
@@ -170,14 +273,15 @@ const Tournaments = () => {
                     ))} 
                 </Select>
             </FormControl>
+            <TextField autoFocus margin="normal" error={teamSizeError} id="team_size" type="number" label="Team size" fullWidth value={formData.team_size || ''} onChange={(e) => setFormData({...formData, team_size:e.target.value})} />
             <TextField autoFocus margin="normal" id="description" multiline rows={4} label="Description" fullWidth value={formData.description || ''} onChange={(e) => setFormData({ ...formData, description:e.target.value})} />
             <Box sx={{ display: 'flex', gap: 2}}>
-                <TextField autoFocus margin="normal" id="startDate" label="Start Date" type="date" slotProps={{ inputLabel: { shrink: true } }} fullWidth value={formData.startDate || ''} onChange={(e) => setFormData({ ...formData, startDate:e.target.value})} />
-                <TextField autoFocus margin="normal" id="startDate" label="End Date" type="date" slotProps={{ inputLabel: { shrink: true } }} fullWidth value={formData.endDate || ''} onChange={(e) => setFormData({ ...formData, endDate:e.target.value})} />
+                <TextField autoFocus margin="normal" error={startDateError} id="startDate" label="Start Date" type="date" slotProps={{ inputLabel: { shrink: true } }} fullWidth value={formData.start_date || ''} onChange={(e) => setFormData({ ...formData, start_date:e.target.value})} />
+                <TextField autoFocus margin="normal" error={endDateError} id="startDate" label="End Date" type="date" slotProps={{ inputLabel: { shrink: true } }} fullWidth value={formData.end_date || ''} onChange={(e) => setFormData({ ...formData, end_date:e.target.value})} />
             </Box>
             <Box sx={{ display: 'flex', gap: 2}}>
-                <TextField autoFocus margin="normal" id="startDate" label="Registration Start Date" type="date" slotProps={{ inputLabel: { shrink: true } }} fullWidth value={formData.registrationStartDate || ''} onChange={(e) => setFormData({ ...formData, registrationStartDate:e.target.value})} />
-                <TextField autoFocus margin="normal" id="startDate" label="Registration End Date" type="date" slotProps={{ inputLabel: { shrink: true } }} fullWidth value={formData.registrationEndDate || ''} onChange={(e) => setFormData({ ...formData, registrationEndDate:e.target.value})} />
+                <TextField autoFocus margin="normal" error={registrationStartDateError} id="startDate" label="Registration Start Date" type="date" slotProps={{ inputLabel: { shrink: true } }} fullWidth value={formData.registration_start_date || ''} onChange={(e) => setFormData({ ...formData, registration_start_date:e.target.value})} />
+                <TextField autoFocus margin="normal" error={registrationEndDateError} id="startDate" label="Registration End Date" type="date" slotProps={{ inputLabel: { shrink: true } }} fullWidth value={formData.registration_end_date || ''} onChange={(e) => setFormData({ ...formData, registration_end_date:e.target.value})} />
             </Box>
             
             

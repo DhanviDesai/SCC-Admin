@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { deleteTournament, getCities, getSeasons, getTournaments, getTournamentType, postTournament } from "../api/tournamentApi"
+import { deleteTournament, getCities, getSeasons, getTournaments, getTournamentType, postTournament, putTournament } from "../api/tournamentApi"
 import { DEFAULT_STALE_TIME } from "../Constants"
 
 export const useGetCities = () => {
@@ -30,10 +30,10 @@ export const useGetSeasons = (successCallback) => {
     });
 };
 
-export const useGetTournaments = (season_id) => {
+export const useGetTournaments = (page_no, season_id) => {
     return useQuery({
-        queryFn: () => getTournaments(season_id),
-        queryKey: ['tournaments'],
+        queryFn: () => getTournaments(page_no, season_id),
+        queryKey: ['tournaments', page_no],
         staleTime: DEFAULT_STALE_TIME,
     });
 };
@@ -57,3 +57,13 @@ export const useDeleteTournament = () => {
         },
     });
 };
+
+export const usePutTournament = () => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: putTournament,
+        onSuccess: () => {
+            queryClient.invalidateQueries({queryKey: ['tournaments']});
+        }
+    })
+}

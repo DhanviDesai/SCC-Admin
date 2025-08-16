@@ -1,54 +1,73 @@
 import React, { useState } from 'react';
 import {
-  Grid,
-  Card,
-  CardContent,
-  TextField,
-  Button,
-  Box,
-  Typography,
-  CircularProgress,
-  Alert,
-  useTheme
+    Grid,
+    Card,
+    CardContent,
+    TextField,
+    Button,
+    Box,
+    Typography,
+    CircularProgress,
+    Alert,
+    useTheme,
+    Checkbox,
+    FormControlLabel,
 } from '@mui/material';
+import ReactMarkdown from 'react-markdown';
 import StatCard from '../components/common/StatCard';
 // import { callGeminiAPI } from '../api/gemini';
-import { Trophy, Swords, Building, Users, Bell, Sparkles } from 'lucide-react';
+import { Trophy, Swords, Building, Users, Upload } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 
 // Mock data for the chart
 const participationData = [
-  { name: 'Football', participants: 4000 },
-  { name: 'Basketball', participants: 3000 },
-  { name: 'Tennis', participants: 2000 },
-  { name: 'Cricket', participants: 5500 },
-  { name: 'Hockey', participants: 1500 },
+    { name: 'Football', participants: 4000 },
+    { name: 'Basketball', participants: 3000 },
+    { name: 'Tennis', participants: 2000 },
+    { name: 'Cricket', participants: 5500 },
+    { name: 'Hockey', participants: 1500 },
 ];
 
 const Dashboard = () => {
     const theme = useTheme();
-    const [newsContent, setNewsContent] = useState('');
-    const [newsTopic, setNewsTopic] = useState('');
-    const [isGenerating, setIsGenerating] = useState(false);
-    const [isSummarizing, setIsSummarizing] = useState(false);
-    const [summary, setSummary] = useState('');
+    const [title, setTitle] = useState('');
+    const [description, setDescription] = useState('');
+    const [image, setImage] = useState(null);
+    const [showAsCarousel, setShowAsCarousel] = useState(false);
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [error, setError] = useState(null);
+    const [success, setSuccess] = useState(null);
 
-    const handleNotify = () => alert("Notification sent to all users!");
-    
-    const handleGenerateArticle = async () => {
-        if (!newsTopic.trim()) { alert("Please enter a topic for the article."); return; }
-        setIsGenerating(true); setNewsContent('');
-        const prompt = `Write a short, engaging news article for a sports dashboard about the following topic: "${newsTopic}". Keep it under 200 words.`;
-        // const generatedText = await callGeminiAPI(prompt);
-        // setNewsContent(generatedText); setIsGenerating(false);
+
+    const handleImageChange = (e) => {
+        if (e.target.files[0]) {
+            setImage(e.target.files[0]);
+        }
     };
 
-    const handleSummarize = async () => {
-        if (!newsContent.trim()) { alert("There is no content to summarize."); return; }
-        setIsSummarizing(true); setSummary('');
-        const prompt = `Summarize the following text into a single, concise sentence: "${newsContent}"`;
-        // const generatedSummary = await callGeminiAPI(prompt);
-        // setSummary(generatedSummary); setIsSummarizing(false);
+    const handleSubmit = async () => {
+        if (!title.trim() || !description.trim()) {
+            setError("Title and description are required.");
+            return;
+        }
+        setIsSubmitting(true);
+        setError(null);
+        setSuccess(null);
+        // Mock API call
+        try {
+            await new Promise(resolve => setTimeout(resolve, 1500));
+            console.log({ title, description, image, showAsCarousel });
+            setSuccess("News added successfully!");
+            // Reset form
+            setTitle('');
+            setDescription('');
+            setImage(null);
+            setShowAsCarousel(false);
+        } catch (err) {
+            setError("Failed to add news. Please try again.");
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 
     return (
@@ -122,28 +141,80 @@ const Dashboard = () => {
                 </Card>
             </Grid>
 
-            {/* AI News Assistant */}
-            {/* <Grid item xs={12} lg={5}>
-                 <Card sx={{ height: '100%' }}>
-                    <CardContent sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-                        <Typography variant="h6" gutterBottom>AI News Assistant</Typography>
-                        <Box sx={{ display: 'flex', gap: 1, mb: 2 }}>
-                            <TextField size="small" label="Article Topic" fullWidth variant="outlined" value={newsTopic} onChange={(e) => setNewsTopic(e.target.value)} />
-                            <Button variant="contained" color="primary" onClick={handleGenerateArticle} disabled={isGenerating}>{isGenerating ? <CircularProgress size={24} color="inherit" /> : <Sparkles size={16} />}</Button>
-                        </Box>
-                        <TextField
-                            label="News Content" multiline rows={4} fullWidth
-                            variant="outlined" value={newsContent} onChange={(e) => setNewsContent(e.target.value)}
-                            placeholder="Write or generate news..." sx={{ flexGrow: 1 }}
-                        />
-                        <Box mt={2} display="flex" justifyContent="space-between">
-                            <Button variant="outlined" startIcon={isSummarizing ? <CircularProgress size={20} /> : <Sparkles size={16}/>} onClick={handleSummarize} disabled={isSummarizing}>Summarize</Button>
-                            <Button variant="outlined" color="secondary" startIcon={<Bell size={16} />} onClick={handleNotify}>Notify</Button>
-                        </Box>
-                        {summary && <Alert severity="info" sx={{ mt: 2 }}>{summary}</Alert>}
+            {/* Add News Card */}
+            <Grid item xs={12} lg={6}>
+                <Card>
+                    <CardContent>
+                        <Typography variant="h6" gutterBottom>Add News</Typography>
+                        <Grid container spacing={2}>
+                            <Grid item xs={12}>
+                                <TextField
+                                    label="Title"
+                                    fullWidth
+                                    variant="outlined"
+                                    value={title}
+                                    onChange={(e) => setTitle(e.target.value)}
+                                />
+                            </Grid>
+                            <Grid item xs={12}>
+                                <TextField
+                                    label="Description (Markdown Supported)"
+                                    multiline
+                                    rows={4}
+                                    fullWidth
+                                    variant="outlined"
+                                    value={description}
+                                    onChange={(e) => setDescription(e.target.value)}
+                                />
+                            </Grid>
+                            <Grid item xs={12}>
+                                <Typography variant="subtitle2" gutterBottom>Preview</Typography>
+                                <Box sx={{ p: 2, border: '1px solid #ccc', borderRadius: '4px', minHeight: 120, background: '#f9f9f9' }}>
+                                    <ReactMarkdown>{description}</ReactMarkdown>
+                                </Box>
+                            </Grid>
+                            <Grid item xs={12} sm={6}>
+                                <Button
+                                    variant="outlined"
+                                    component="label"
+                                    startIcon={<Upload />}
+                                    fullWidth
+                                >
+                                    Upload Image
+                                    <input
+                                        type="file"
+                                        hidden
+                                        onChange={handleImageChange}
+                                        accept="image/*"
+                                    />
+                                </Button>
+                                {image && <Typography variant="body2" sx={{ mt: 1 }}>{image.name}</Typography>}
+                            </Grid>
+                            <Grid item xs={12} sm={6}>
+                                <FormControlLabel
+                                    control={<Checkbox checked={showAsCarousel} onChange={(e) => setShowAsCarousel(e.target.checked)} />}
+                                    label="Show as Carousel"
+                                 />
+                            </Grid>
+                            <Grid item xs={12}>
+                                <Button
+                                    variant="contained"
+                                    color="primary"
+                                    onClick={handleSubmit}
+                                    disabled={isSubmitting}
+                                    fullWidth
+                                >
+                                    {isSubmitting ? <CircularProgress size={24} color="inherit" /> : "Add News"}
+                                </Button>
+                            </Grid>
+                            <Grid item xs={12}>
+                                {error && <Alert severity="error" sx={{ mt: 2 }}>{error}</Alert>}
+                                {success && <Alert severity="success" sx={{ mt: 2 }}>{success}</Alert>}
+                            </Grid>
+                        </Grid>
                     </CardContent>
                 </Card>
-            </Grid> */}
+            </Grid>
         </Grid>
     );
 };

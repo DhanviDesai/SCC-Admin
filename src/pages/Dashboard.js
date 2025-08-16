@@ -12,11 +12,12 @@ import {
     useTheme,
     Checkbox,
     FormControlLabel,
+    IconButton,
 } from '@mui/material';
 import ReactMarkdown from 'react-markdown';
 import StatCard from '../components/common/StatCard';
 // import { callGeminiAPI } from '../api/gemini';
-import { Trophy, Swords, Building, Users, Upload } from 'lucide-react';
+import * as LucideIcons from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 
 // Mock data for the chart
@@ -28,12 +29,16 @@ const participationData = [
     { name: 'Hockey', participants: 1500 },
 ];
 
+const mockIcons = ['Trophy', 'Swords', 'Building', 'Users', 'Newspaper', 'Calendar', 'Flag', 'Star'];
+
+
 const Dashboard = () => {
     const theme = useTheme();
     const [title, setTitle] = useState('');
     const [description, setDescription] = useState('');
     const [image, setImage] = useState(null);
     const [showAsCarousel, setShowAsCarousel] = useState(false);
+    const [selectedIcon, setSelectedIcon] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [error, setError] = useState(null);
     const [success, setSuccess] = useState(null);
@@ -46,8 +51,8 @@ const Dashboard = () => {
     };
 
     const handleSubmit = async () => {
-        if (!title.trim() || !description.trim()) {
-            setError("Title and description are required.");
+        if (!title.trim() || !description.trim() || !selectedIcon) {
+            setError("Title, description, and an icon are required.");
             return;
         }
         setIsSubmitting(true);
@@ -56,13 +61,14 @@ const Dashboard = () => {
         // Mock API call
         try {
             await new Promise(resolve => setTimeout(resolve, 1500));
-            console.log({ title, description, image, showAsCarousel });
+            console.log({ title, description, image, showAsCarousel, selectedIcon });
             setSuccess("News added successfully!");
             // Reset form
             setTitle('');
             setDescription('');
             setImage(null);
             setShowAsCarousel(false);
+            setSelectedIcon('');
         } catch (err) {
             setError("Failed to add news. Please try again.");
         } finally {
@@ -73,10 +79,10 @@ const Dashboard = () => {
     return (
         <Grid container spacing={3}>
             {/* Stat Cards */}
-            <Grid item size={{sm: 6, md: 3, lg: 6}}><StatCard title="Total Sports" value="12" icon={<Trophy />} color={theme.palette.primary.main} /></Grid>
-            <Grid item size={{sm: 6, md: 3, lg: 6}}><StatCard title="Active Tournaments" value="8" icon={<Swords />} color="#f57c00" /></Grid>
-            <Grid item size={{sm: 6, md: 3, lg: 6}}><StatCard title="Sponsors" value="23" icon={<Building />} color="#388e3c" /></Grid>
-            <Grid item size={{sm: 6, md: 3, lg: 6}}><StatCard title="Participants" value="12,500" icon={<Users />} color="#d32f2f" /></Grid>
+            <Grid item size={{sm: 6, md: 3, lg: 6}}><StatCard title="Total Sports" value="12" icon={<LucideIcons.Trophy />} color={theme.palette.primary.main} /></Grid>
+            <Grid item size={{sm: 6, md: 3, lg: 6}}><StatCard title="Active Tournaments" value="8" icon={<LucideIcons.Swords />} color="#f57c00" /></Grid>
+            <Grid item size={{sm: 6, md: 3, lg: 6}}><StatCard title="Sponsors" value="23" icon={<LucideIcons.Building />} color="#388e3c" /></Grid>
+            <Grid item size={{sm: 6, md: 3, lg: 6}}><StatCard title="Participants" value="12,500" icon={<LucideIcons.Users />} color="#d32f2f" /></Grid>
 
             {/* Participation Chart */}
             <Grid item size={{xs:12, lg:6}}>
@@ -173,11 +179,29 @@ const Dashboard = () => {
                                     <ReactMarkdown>{description}</ReactMarkdown>
                                 </Box>
                             </Grid>
+                            <Grid item xs={12}>
+                                <Typography variant="subtitle2" gutterBottom>Select Icon</Typography>
+                                <Box sx={{ display: 'flex', overflowX: 'auto', p: 1, border: '1px solid #ccc', borderRadius: '4px' }}>
+                                    {mockIcons.map(iconName => {
+                                        const IconComponent = LucideIcons[iconName];
+                                        return (
+                                            <IconButton
+                                                key={iconName}
+                                                onClick={() => setSelectedIcon(iconName)}
+                                                color={selectedIcon === iconName ? 'primary' : 'default'}
+                                                sx={{ border: selectedIcon === iconName ? `2px solid ${theme.palette.primary.main}`: '2px solid transparent', m: 0.5 }}
+                                            >
+                                                <IconComponent />
+                                            </IconButton>
+                                        );
+                                    })}
+                                </Box>
+                            </Grid>
                             <Grid item xs={12} sm={6}>
                                 <Button
                                     variant="outlined"
                                     component="label"
-                                    startIcon={<Upload />}
+                                    startIcon={<LucideIcons.Upload />}
                                     fullWidth
                                 >
                                     Upload Image

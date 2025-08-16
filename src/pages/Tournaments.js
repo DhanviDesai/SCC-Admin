@@ -160,6 +160,21 @@ const Tournaments = ({ season }) => {
         return Math.min(pageNo * 5, tournaments.count);
     };
 
+    const getStatusChip = (status) => {
+        const colors = {
+            'DRAFT': 'warning',
+            'ACTIVE': 'success',
+            'DELETED': 'error',
+        };
+        return <Chip label={status} color={colors[status] || 'default'} />;
+    };
+
+    // Add mock status to tournaments data
+    const tournamentsWithStatus = tournaments.results.map((tournament, index) => {
+        const statuses = ['DRAFT', 'ACTIVE', 'DELETED'];
+        return { ...tournament, status: statuses[index % statuses.length] };
+    });
+
     return (<>
         <Card>
             <Box sx={{ my: 2, display: 'flex', alignItems: 'center'}}>
@@ -176,11 +191,12 @@ const Tournaments = ({ season }) => {
                             <TableCell>Description</TableCell>
                             <TableCell>Type</TableCell>
                             <TableCell>Total Registrants</TableCell>
+                            <TableCell>Status</TableCell>
                             <TableCell>Actions</TableCell>
                         </TableRow>
                     </TableHead>
                     <TableBody>
-                        {tournaments.results.map((tournament) => (
+                        {tournamentsWithStatus.map((tournament) => (
                             <TableRow key={tournament.id}>
                             <TableCell sx={{textWrap: 'nowrap'}}><Typography variant='body1' color='text.primary'>{tournament.name}</Typography></TableCell>
                             <TableCell><Chip label={sports.results.find(s => s.id === tournament.sport).name} variant='filled' /></TableCell>
@@ -194,6 +210,7 @@ const Tournaments = ({ season }) => {
                             <TableCell><Typography sx={{WebkitLineClamp: 2, overflow: 'hidden', textOverflow: 'ellipsis', display: '-webkit-box', '-webkit-box-orient': 'vertical', '-webkit-line-clamp': 2}} variant="body2" color="text.secondary" >{tournament.description}</Typography></TableCell>
                             <TableCell><Chip label={tournamentTypes.data.find(t => t.id === tournament.type).name} variant='filled' /></TableCell>
                             <TableCell><Chip label={tournament.total_registrants} variant='filled' /></TableCell>
+                            <TableCell>{getStatusChip(tournament.status)}</TableCell>
                             <TableCell>
                                 <ButtonGroup size="large" variant='outlined'>
                                     <Tooltip title="Upload schedule">
@@ -203,7 +220,7 @@ const Tournaments = ({ season }) => {
                                         <Button><Download size={16} /></Button>
                                     </Tooltip>
                                     <Tooltip title="Edit tournament">
-                                        <Button onClick={() => editTournament(tournament.id)}><Edit size={16} /></Button>
+                                        <Button disabled={tournament.status !== 'DRAFT'} onClick={() => editTournament(tournament.id)}><Edit size={16} /></Button>
                                     </Tooltip>
                                     <Tooltip title="Delete tournament">
                                         <Button onClick={() => deleteTournament(tournament.id)}><Trash2 size={16} /></Button>

@@ -110,6 +110,21 @@ const Sports = () => {
         return Math.min(pageNo * 5, sports.count);
     };
 
+    const getStatusChip = (status) => {
+        const colors = {
+            'DRAFT': 'warning',
+            'ACTIVE': 'success',
+            'DELETED': 'error',
+        };
+        return <Chip label={status} color={colors[status] || 'default'} />;
+    };
+
+    // Add mock status to sports data
+    const sportsWithStatus = sports.results.map((sport, index) => {
+        const statuses = ['DRAFT', 'ACTIVE', 'DELETED'];
+        return { ...sport, status: statuses[index % statuses.length] };
+    });
+
     return (<>
         <Card>
             <CardHeader title="Sports" action={ <Button variant="contained" startIcon={<PlusCircle size={16} />} onClick={() => setIsModalOpen(true)}>Add Sport</Button> } />
@@ -121,19 +136,21 @@ const Sports = () => {
                             <TableCell>Name</TableCell>
                             <TableCell>Description</TableCell>
                             <TableCell>Type</TableCell>
+                            <TableCell>Status</TableCell>
                             <TableCell>Actions</TableCell>
                         </TableRow>
                     </TableHead>
                     <TableBody>
-                        {sports.results.map((sport) => (
+                        {sportsWithStatus.map((sport) => (
                             <TableRow key={sport.id}>
                                 <TableCell><Avatar sx={{width: 64, height: 64}} src={sport.cover_image}/></TableCell>
                                 <TableCell sx={{textWrap: 'nowrap'}}><Typography variant='body1' color='text.primary'>{sport.name}</Typography></TableCell>
                                 <TableCell><Typography sx={{WebkitLineClamp: 2, overflow: 'hidden', textOverflow: 'ellipsis', display: '-webkit-box', '-webkit-box-orient': 'vertical', '-webkit-line-clamp': 2}} variant="body2" color="text.secondary" >{sport.description}</Typography></TableCell>
                                 <TableCell><Chip label={sport_type.data.find(t => t.id === sport.sport_type).name} variant='filled' /></TableCell>
+                                <TableCell>{getStatusChip(sport.status)}</TableCell>
                                 <TableCell>
                                     <ButtonGroup size="large" variant='outlined'>
-                                        <Button><Edit size={16} /></Button>
+                                        <Button disabled={sport.status !== 'DRAFT'}><Edit size={16} /></Button>
                                         <Button onClick={() => deleteSport(sport.id)}><Trash2 size={16} /></Button>
                                     </ButtonGroup>
                                 </TableCell>
